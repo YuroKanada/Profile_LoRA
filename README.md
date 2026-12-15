@@ -1,26 +1,55 @@
-# Profile_LoRA
+# Profile LoRA Collections Before Generating Images <br> Predicting Effects of LoRA Scaling from Model Weights and Prompts
 
-This repository contains the research implementation for *Profile LoRA Collections Before Generating Images: Predicting Effects of LoRA Scaling from Model Weights and Prompts* (BigComp 2027). The model predicts how a Stable Diffusion 1.5 LoRA responds to changes in adapter scale for a particular prompt. It estimates curves for HPSv3, Q-ReAlign Quality, Q-ReAlign Aesthetic, and DINOv3 cosine distance from the scale-zero image. The predictor uses LoRA weights and prompt text at inference time.
+This repository implements a framework for **predicting the effects of scaling a Stable Diffusion 1.5 LoRA** from its **adapter weights and a text prompt**. The predictor estimates how HPSv3, Q-ReAlign Quality, Q-ReAlign Aesthetic, and DINOv3 cosine distance from the scale-zero image change across five adapter scales. It runs before any images are generated.
 
 The Weight-first Residual model first learns a prompt-averaged curve from the LoRA weights. It then jointly optimizes that Base Branch and a prompt-conditioned residual branch. The final curve is their sum.
 
-## Repository layout
+## Publication
 
-| Path | Contents |
-| --- | --- |
-| `src/bigcomp/` | Predictor, comparison methods, feature readers, training and evaluation CLIs |
-| `configs/test500.json` | Fixed Train1000/Test500 commands, seeds, baselines, ablations and statistical settings |
-| `configs/category_order264.json`, `configs/pca512_to_128.json` | Layer order, PCA fit parameters and per-layer chunk boundaries |
-| `configs/paths.example.json` | External dataset paths and local workspace paths |
-| `scripts/reproduce_test500.py` | Runs the fixed experiment in stages |
-| `requirements/` | Predictor dependency versions and recorded PCA environment |
-| [`upstream/`](upstream/README.md) | LoRA acquisition, prompt and image generation, metric scoring, teacher curves, and PCA fit and projection |
-| `upstream/ids/` | Recorded model ID lists for the training and held-out collections |
-| `tests/` | Unit and smoke tests using small local fixtures |
+*Profile LoRA Collections Before Generating Images: Predicting Effects of LoRA Scaling from Model Weights and Prompts*. BigComp 2027.
 
-Run the commands below from the repository root. Keep datasets and outputs under the local `data/` and `work/` directories, or point the path configuration at external directories.
+## Citation
 
-## Environment
+If you use this repository or the predictor in your research, please cite the paper. This provisional entry can be updated with the author list, DOI, and page range when the proceedings record is available.
+
+```bibtex
+@misc{profilelora2027,
+  title = {Profile {LoRA} Collections Before Generating Images: Predicting Effects of {LoRA} Scaling from Model Weights and Prompts},
+  year = {2027},
+  note = {BigComp 2027}
+}
+```
+
+## Repository Structure
+
+```text
+Profile_LoRA/
+├── README.md                      # Project overview and reproduction commands
+├── configs/
+│   ├── paths.example.json         # Dataset and output path template
+│   ├── test500.json               # Experiment settings, baselines, and ablations
+│   ├── category_order264.json     # Fixed order of the 264 LoRA layers
+│   └── pca512_to_128.json         # Per-layer PCA settings and chunk boundaries
+├── scripts/
+│   └── reproduce_test500.py       # Test500 training and evaluation entry point
+├── src/bigcomp/
+│   ├── cli/                       # Training, inference, and evaluation commands
+│   ├── features/                  # LoRA weights, PCA, and CLIP features
+│   └── models/                    # Weight-first Residual and comparison models
+├── requirements/                  # Predictor and PCA dependencies
+├── upstream/
+│   ├── run.py                     # Dataset preparation entry point
+│   ├── pipeline/                  # Image generation, scoring, and teacher curves
+│   ├── docker/                    # Stage-specific environments
+│   └── ids/                       # Recorded Train1000 and Test500 LoRA IDs
+└── tests/                         # Unit and smoke tests
+```
+
+## Training
+
+Run the commands below from the repository root. Keep datasets and outputs under `data/` and `work/`, or set external paths in `configs/paths.local.json`.
+
+### Environment
 
 The paper's predictor runs used Python 3.11.15, PyTorch 2.6.0 with CUDA 12.4, and an RTX 3090. Create a Python 3.11 virtual environment. Use the CUDA wheel index for the paper configuration.
 
@@ -40,7 +69,7 @@ python -m unittest discover -s tests
 
 Weights & Biases is off by default. Install `.[tracking]` and opt in explicitly if you use it. Use the stage-specific environments in the [dataset-build guide](upstream/README.md) for image generation and metric scoring.
 
-## Dataset
+### Dataset
 
 The predictor reads teacher curves, prompts, a frozen 800/200 validation split, LoRA metadata, and raw adapters for the GLNet baselines. The recorded Train1000 and Test500 IDs are included. The Shoji Laboratory dataset release URL is pending. With the required runtime inputs, the [dataset-build pipeline](upstream/README.md) regenerates the curves and PCA features. The final fit uses all 1,000 training LoRAs and evaluates on the 500 held-out LoRAs. The loader joins curves and prompts by model ID and prompt type.
 
@@ -50,7 +79,7 @@ cp configs/paths.example.json configs/paths.local.json
 
 Edit the copied file to point at your inputs. Dataset paths are relative to `dataset_root`. PCA paths are relative to `work_root`. Both roots are relative to the path configuration file. Absolute paths are also accepted. GLNet expects raw adapters named `<model_id>.safetensors` in the specified split directories.
 
-## LoRA weights and PCA
+### LoRA weights and PCA
 
 Use the included 264-layer order. For each adapter layer, reconstruct the update as `(alpha / rank) * (B @ A)`, flatten it, and split it at the recorded chunk boundaries. The original preprocessing fit randomized PCA on Train1000 only, allocating 512 components across each layer's chunks. Test500 and new LoRAs must use the same centered training basis and layer order. A 128-dimensional token keeps the leading `128 / number_of_chunks` coordinates from **each** chunk, in chunk order.
 
@@ -62,7 +91,7 @@ python scripts/reproduce_test500.py --paths configs/paths.local.json --step pca1
 
 The PCA512 scores are also used by the direct-fusion and residual Transformer baselines. Keep the PCA basis locally if you want to project new LoRAs later.
 
-## Train the proposed model
+### Train the proposed model
 
 Starting from the local PCA128 scores, first extract frozen DreamShaper 8 CLIP features, then run the primary experiment. Use `--dry-run` to print the exact commands. Omit `--seed` to reproduce the three training seeds 42, 123 and 456.
 
@@ -121,7 +150,3 @@ python scripts/reproduce_test500.py --paths configs/paths.local.json --step summ
 ```
 
 The paired comparison clusters by LoRA, preserving its prompts, metric cells, and training seeds. The summary computes LoRA-cluster bootstrap intervals and permutation tests. It reads the release metadata to reproduce the character/style/other stratification.
-
-## Citation
-
-Please cite *Profile LoRA Collections Before Generating Images: Predicting Effects of LoRA Scaling from Model Weights and Prompts*, BigComp 2027. Use the final proceedings record for the author list, DOI and page range when available.
