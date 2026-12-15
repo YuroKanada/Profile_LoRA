@@ -1,0 +1,4 @@
+# Original randomized PCA fit used CPU with torch 2.4.1+cu121.
+# Install that Torch build separately when replaying the upstream PCA fit.
+numpy==2.1.1
+safetensors==0.4.5

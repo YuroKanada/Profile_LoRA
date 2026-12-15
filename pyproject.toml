@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bigcomp-lora-profile"
+version = "0.1.0"
+description = "Research implementation for predicting LoRA scaling curves from model weights and prompts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.1", "torch>=2.4.1", "safetensors>=0.4"]
+
+[project.optional-dependencies]
+clip = ["transformers==5.14.1", "huggingface-hub==1.25.1", "tokenizers==0.22.2"]
+tracking = ["wandb==0.30.0"]
+
+[project.scripts]
+bigcomp-predict = "bigcomp.cli.predict_weight_first:main"
+bigcomp-fit-standardizer = "bigcomp.cli.fit_standardizer:main"
+bigcomp-pca128 = "bigcomp.cli.reduce_pca_scores:main"
+bigcomp-cache-clip = "bigcomp.cli.cache_clip:main"
+bigcomp-cache-clip-tokens = "bigcomp.cli.cache_clip_tokens:main"
+bigcomp-prepare-split = "bigcomp.cli.prepare_split:main"
+bigcomp-train-base = "bigcomp.cli.run_layerwise_weight_only:main"
+bigcomp-train-joint = "bigcomp.cli.run_weight_first_residual:main"
+bigcomp-evaluate = "bigcomp.cli.evaluate:main"
+bigcomp-compare = "bigcomp.cli.compare_predictions:main"
+bigcomp-summarize = "bigcomp.cli.summarize_primary_three_seed:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

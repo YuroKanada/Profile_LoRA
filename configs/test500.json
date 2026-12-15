@@ -1,0 +1,345 @@
+{
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "baseline_seed": 42,
+  "clip": {
+    "model": "Lykon/dreamshaper-8",
+    "revision": "a7e52b98680b1ba8ff7bce97c7f9f2e2e5337917",
+    "dtype": "float16",
+    "token_batch_size": 64,
+    "eos_batch_size": 128
+  },
+  "summary": {
+    "bootstrap_replicates": 20000,
+    "permutation_replicates": 50000,
+    "inference_seed": 20261005
+  },
+  "runs": {
+    "weight_first_phase1": {
+      "module": "bigcomp.cli.run_layerwise_weight_only",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-weight-scores", "{train_pca128}",
+        "--test-weight-scores", "{test_pca128}",
+        "--category-order", "{category_order}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "13",
+        "--output-dir", "{output}",
+        "--weight-dim", "128",
+        "--weight-encoder-layers", "1",
+        "--attention-heads", "8",
+        "--feedforward-dim", "2048",
+        "--regression-hidden-dim", "512",
+        "--dropout", "0.1",
+        "--learning-rate", "3e-4",
+        "--weight-decay", "1e-4",
+        "--batch-size", "8",
+        "--seed", "{seed}",
+        "--device", "{device}",
+        "--amp", "auto"
+      ]
+    },
+    "weight_first_111": {
+      "module": "bigcomp.cli.run_weight_first_residual",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-text-features", "{train_tokens}",
+        "--test-text-features", "{test_tokens}",
+        "--train-weight-scores", "{train_pca128}",
+        "--test-weight-scores", "{test_pca128}",
+        "--category-order", "{category_order}",
+        "--base-model", "{phase1}",
+        "--base-standardizer", "{phase1}/target_standardizer.json",
+        "--joint-from-base",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "7",
+        "--output-dir", "{output}",
+        "--hidden-dim", "256",
+        "--decoder-blocks", "3",
+        "--attention-heads", "8",
+        "--feedforward-dim", "1024",
+        "--regression-hidden-dim", "128",
+        "--dropout", "0.1",
+        "--learning-rate", "3e-4",
+        "--base-learning-rate", "3e-6",
+        "--lambda-final", "1",
+        "--lambda-base", "1",
+        "--lambda-residual", "1",
+        "--weight-decay", "1e-4",
+        "--batch-size", "8",
+        "--gradient-accumulation-steps", "4",
+        "--seed", "{seed}",
+        "--device", "{device}",
+        "--amp", "auto",
+        "--lr-scheduler", "none"
+      ]
+    },
+    "glnet_conditioned": {
+      "module": "bigcomp.cli.run_glnet_conditioned",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-features", "{train_eos}",
+        "--test-features", "{test_eos}",
+        "--train-lora-dir", "{train_loras}",
+        "--test-lora-dir", "{test_loras}",
+        "--category-order", "{category_order}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "19",
+        "--output-dir", "{output}",
+        "--model-batch-size", "4",
+        "--learning-rate", "1e-3",
+        "--weight-decay", "0",
+        "--dropout", "0.1",
+        "--equivariant-hidden-dim", "16",
+        "--invariant-hidden-dim", "64",
+        "--head-hidden-dims", "256", "128",
+        "--seed", "{seed}",
+        "--device", "{device}",
+        "--skip-intermediate-train-curve-eval",
+        "--trust-lora-finiteness",
+        "--factor-prefetch", "8"
+      ]
+    },
+    "prompt_only": {
+      "module": "bigcomp.cli.run_prompt_only",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-features", "{train_eos}",
+        "--test-features", "{test_eos}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "4",
+        "--seed", "{seed}",
+        "--batch-size", "64",
+        "--learning-rate", "3e-4",
+        "--weight-decay", "1e-4",
+        "--dropout", "0.1",
+        "--device", "{device}",
+        "--output-dir", "{output}"
+      ]
+    },
+    "icmr_weight_only": {
+      "module": "bigcomp.cli.run_layerwise_weight_only",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-weight-scores", "{train_pca128}",
+        "--test-weight-scores", "{test_pca128}",
+        "--category-order", "{category_order}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "16",
+        "--seed", "{seed}",
+        "--batch-size", "8",
+        "--learning-rate", "3e-4",
+        "--weight-decay", "1e-4",
+        "--weight-dim", "128",
+        "--weight-encoder-layers", "2",
+        "--attention-heads", "8",
+        "--feedforward-dim", "2048",
+        "--regression-hidden-dim", "512",
+        "--dropout", "0.1",
+        "--device", "{device}",
+        "--amp", "auto",
+        "--output-dir", "{output}"
+      ]
+    },
+    "joint_transformer": {
+      "module": "bigcomp.cli.run_joint_transformer",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-text-features", "{train_tokens}",
+        "--test-text-features", "{test_tokens}",
+        "--train-weight-scores", "{train_pca512}",
+        "--test-weight-scores", "{test_pca512}",
+        "--category-order", "{category_order}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "3",
+        "--seed", "{seed}",
+        "--batch-size", "8",
+        "--gradient-accumulation-steps", "4",
+        "--learning-rate", "1e-4",
+        "--weight-decay", "1e-4",
+        "--dropout", "0.1",
+        "--hidden-dim", "512",
+        "--weight-encoder-layers", "2",
+        "--joint-encoder-layers", "2",
+        "--attention-heads", "8",
+        "--feedforward-dim", "2048",
+        "--regression-hidden-dim", "512",
+        "--device", "{device}",
+        "--amp", "auto",
+        "--output-dir", "{output}"
+      ]
+    },
+    "prompt_first_residual": {
+      "module": "bigcomp.cli.run_residual_joint_transformer",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-text-features", "{train_tokens}",
+        "--test-text-features", "{test_tokens}",
+        "--train-eos-features", "{train_eos}",
+        "--test-eos-features", "{test_eos}",
+        "--train-weight-scores", "{train_pca512}",
+        "--test-weight-scores", "{test_pca512}",
+        "--category-order", "{category_order}",
+        "--prompt-model", "{prompt_only}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "9",
+        "--seed", "{seed}",
+        "--batch-size", "8",
+        "--gradient-accumulation-steps", "4",
+        "--learning-rate", "1e-4",
+        "--weight-decay", "1e-4",
+        "--dropout", "0.1",
+        "--weight-encoder-layers", "2",
+        "--joint-encoder-layers", "3",
+        "--attention-heads", "8",
+        "--feedforward-dim", "2048",
+        "--regression-hidden-dim", "256",
+        "--device", "{device}",
+        "--amp", "auto",
+        "--output-dir", "{output}"
+      ]
+    },
+    "cross_residual": {
+      "module": "bigcomp.cli.run_cross_residual_transformer",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-text-features", "{train_tokens}",
+        "--test-text-features", "{test_tokens}",
+        "--train-eos-features", "{train_eos}",
+        "--test-eos-features", "{test_eos}",
+        "--train-weight-scores", "{train_pca512}",
+        "--test-weight-scores", "{test_pca512}",
+        "--category-order", "{category_order}",
+        "--prompt-model", "{prompt_only}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "2",
+        "--seed", "{seed}",
+        "--batch-size", "8",
+        "--gradient-accumulation-steps", "4",
+        "--learning-rate", "1e-4",
+        "--weight-decay", "1e-4",
+        "--dropout", "0.1",
+        "--weight-encoder-layers", "2",
+        "--prompt-cross-layers", "1",
+        "--weight-cross-layers", "1",
+        "--attention-heads", "8",
+        "--feedforward-dim", "2048",
+        "--regression-hidden-dim", "512",
+        "--device", "{device}",
+        "--amp", "auto",
+        "--output-dir", "{output}"
+      ]
+    },
+    "glnet_weight_only": {
+      "module": "bigcomp.cli.run_glnet_weight_only",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-lora-dir", "{train_loras}",
+        "--test-lora-dir", "{test_loras}",
+        "--category-order", "{category_order}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--epochs", "7",
+        "--equivariant-hidden-dim", "16",
+        "--invariant-hidden-dim", "64",
+        "--model-batch-size", "8",
+        "--learning-rate", "1e-3",
+        "--weight-decay", "0",
+        "--output-dir", "{output}",
+        "--seed", "{seed}",
+        "--device", "{device}"
+      ]
+    },
+    "lwle_conditioned": {
+      "module": "bigcomp.cli.run_lwle_conditioned",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--train-weight-scores", "{train_pca128}",
+        "--test-weight-scores", "{test_pca128}",
+        "--train-features", "{train_eos}",
+        "--test-features", "{test_eos}",
+        "--category-order", "{category_order}",
+        "--split", "{split}",
+        "--lwle-checkpoint", "{icmr_weight_only}",
+        "--stage", "test",
+        "--epochs", "12",
+        "--batch-size", "8",
+        "--inference-batch-size", "16",
+        "--encoder-learning-rate", "1e-4",
+        "--head-learning-rate", "1e-3",
+        "--weight-decay", "0",
+        "--seed", "{seed}",
+        "--device", "{device}",
+        "--amp", "auto",
+        "--output-dir", "{output}"
+      ]
+    },
+    "global_mean": {
+      "module": "bigcomp.cli.run_global_mean",
+      "args": [
+        "--train-curves", "{train_curves}",
+        "--test-curves", "{test_curves}",
+        "--prompts", "{prompts}",
+        "--split", "{split}",
+        "--stage", "test",
+        "--output-dir", "{output}"
+      ]
+    }
+  },
+  "ablations": {
+    "without_prompt_stage": [
+      "--disable-prompt-cross-attention"
+    ],
+    "without_weight_cross_attention": [
+      "--disable-weight-cross-attention"
+    ],
+    "frozen_base_branch": [
+      "--freeze-base-branch"
+    ],
+    "without_base_loss": [
+      "--lambda-base",
+      "0"
+    ],
+    "without_residual_loss": [
+      "--lambda-residual",
+      "0"
+    ],
+    "final_only": [
+      "--lambda-base",
+      "0",
+      "--lambda-residual",
+      "0"
+    ]
+  }
+}

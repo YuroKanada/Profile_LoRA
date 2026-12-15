@@ -1,0 +1,15 @@
+{
+  "dataset_root": "../data",
+  "work_root": "../work",
+  "train_curves": "train/teacher_curve_vectors.jsonl",
+  "test_curves": "test/teacher_curve_vectors.jsonl",
+  "prompts": "prompts.jsonl",
+  "split": "train1000_seed42.json",
+  "metadata": "lora_metadata.jsonl",
+  "train_loras": "train/loras",
+  "test_loras": "test/loras",
+  "train_pca512": "pca512/train/scores",
+  "test_pca512": "pca512/test/scores",
+  "train_pca128": "pca128/train/scores",
+  "test_pca128": "pca128/test/scores"
+}

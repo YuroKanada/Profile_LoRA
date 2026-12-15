@@ -1,0 +1,10 @@
+FROM pytorch/pytorch:2.4.1-cuda12.1-cudnn9-runtime
+
+RUN pip install --no-cache-dir \
+    "diffusers==0.32.1" \
+    "transformers==4.44.2" \
+    "accelerate==0.34.2" \
+    "peft==0.13.2" \
+    "huggingface-hub==0.24.7" \
+    "safetensors==0.4.5" \
+    "pillow==10.4.0"
